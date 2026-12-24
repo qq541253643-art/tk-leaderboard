@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>登录 · TK 账号数据榜单</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+      background: #f6f7f9; color: #17202a;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .box {
+      width: 360px; max-width: calc(100vw - 32px); background: #fff; border: 1px solid #e5e9ef;
+      border-radius: 16px; padding: 28px 24px; box-shadow: 0 18px 50px rgba(15, 23, 42, .08);
+    }
+    h1 { margin: 0 0 6px; font-size: 22px; }
+    .sub { margin: 0 0 22px; color: #6b7684; font-size: 13px; }
+    label { display: block; margin-bottom: 14px; }
+    span { display: block; margin-bottom: 6px; color: #6b7684; font-size: 12px; }
+    .password-wrap { position: relative; }
+    input {
+      width: 100%; border: 1px solid #e5e9ef; border-radius: 9px;
+      padding: 11px 12px; font-size: 15px; outline: none;
+    }
+    .password-wrap input { padding-right: 42px; }
+    input:focus { border-color: #2f6fed; }
+    button {
+      width: 100%; border: 0; border-radius: 9px; padding: 12px;
+      background: #2f6fed; color: #fff; font-size: 15px; cursor: pointer;
+    }
+    .error {
+      margin: 0 0 14px; padding: 9px 11px; border-radius: 8px;
+      background: #fdecec; color: #c53030; font-size: 12px;
+    }
+    .eye-btn {
+      position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+      width: 32px; height: 32px; border: 0; background: transparent; color: #6b7684;
+      cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0;
+    }
+    .eye-btn:hover { color: #2f6fed; }
+    .eye-btn svg {
+      width: 20px; height: 20px; fill: none; stroke: currentColor;
+      stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+    }
+    .eye-btn .eye-slash { display: none; }
+    .eye-btn.is-visible .eye-slash { display: block; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h1>TK 账号数据榜单</h1>
+    <p class="sub">请登录后查看数据</p>
+    <!--ERROR-->
+    <form method="post" action="/login">
+      <input type="hidden" name="next" value="<!--NEXT-->">
+      <label><span>账号</span><input name="username" autocomplete="username" required></label>
+      <label>
+        <span>密码</span>
+        <div class="password-wrap">
+          <input id="loginPassword" name="password" type="password" autocomplete="current-password" required>
+          <button type="button" class="eye-btn" aria-label="显示密码" title="显示密码">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1.8 12S5.2 5.5 12 5.5 22.2 12 22.2 12 18.8 18.5 12 18.5 1.8 12 1.8 12Z"/><circle cx="12" cy="12" r="3.1"/><path class="eye-slash" d="M4 4l16 16"/></svg>
+          </button>
+        </div>
+      </label>
+      <button type="submit">登录</button>
+    </form>
+  </div>
+  <script>
+    var eye = document.querySelector(".eye-btn");
+    var input = document.getElementById("loginPassword");
+    if (eye && input) {
+      eye.addEventListener("click", function () {
+        var show = input.type === "password";
+        input.type = show ? "text" : "password";
+        eye.classList.toggle("is-visible", show);
+        eye.setAttribute("aria-label", show ? "隐藏密码" : "显示密码");
+        eye.title = show ? "隐藏密码" : "显示密码";
+      });
+    }
+  </script>
+</body>
+</html>

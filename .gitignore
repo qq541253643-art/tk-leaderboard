@@ -1,0 +1,12 @@
+data/accounts.json
+data/funnel.json
+data/*.db
+data/*.db-*
+data/*.log
+data/tiktok-cookies.txt
+auth.json
+.session_secret
+initial_admin_password.txt
+__pycache__/
+*.pyc
+.venv/

@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TK 账号数据榜单</title>
+  <link rel="stylesheet" href="/static/styles.css?v=20261219c">
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <div>
+        <div class="title-row">
+          <h1>TK 账号数据榜单</h1>
+          <span id="rosterBadge" class="roster-badge">--</span>
+          <span id="userBadge" class="user-badge"></span>
+        </div>
+        <p class="sub">按负责人查看每天发布的账号、视频与互动数据</p>
+      </div>
+      <div class="top-actions">
+        <span id="status" class="status">加载中</span>
+        <button id="manageBtn" class="btn ghost hidden">管理账号</button>
+        <button id="logsBtn" class="btn ghost hidden">变更日志</button>
+        <button id="funnelBtn" class="btn ghost hidden">漏斗报告</button>
+        <button id="lowFollowersBtn" class="btn ghost hidden">补粉提醒</button>
+        <button id="revenueBtn" class="btn ghost hidden">收益</button>
+        <button id="routerBtn" class="btn ghost hidden">资料换绑 ip 变更</button>
+        <button id="refresh" class="btn">立即采集</button>
+        <button id="settingsBtn" class="btn ghost">设置</button>
+      </div>
+    </header>
+
+    <div id="overviewView">
+    <section class="toolbar">
+      <div class="seg" id="rangeSeg">
+        <button data-days="1" class="active">今日</button>
+        <button data-days="-1">昨日</button>
+        <button data-days="3">3 天</button>
+        <button data-days="7">7 天</button>
+        <button data-days="15">15 天</button>
+        <button data-days="30">30 天</button>
+        <button data-days="60">60 天</button>
+      </div>
+      <input id="search" class="search" placeholder="搜索账号 / 负责人">
+      <select id="ownerFilter" class="select"><option value="">全部负责人</option></select>
+      <label class="check"><input id="onlyPosted" type="checkbox" checked> 仅看有发布</label>
+      <label class="day-picker">按日查看 <input id="dayDate" type="date"></label>
+      <div class="meta">
+        <span id="dataDate"></span>
+        <span id="updated">--</span>
+        <span id="nextRun"></span>
+      </div>
+    </section>
+
+    <section class="kpis" id="kpis"></section>
+
+    <section class="grid">
+      <div class="card chart-card" id="chartCard">
+        <div class="card-head">
+          <h2>每日发布与播放</h2>
+          <span class="hint">柱：发布视频数　线：播放量</span>
+        </div>
+        <div id="chart" class="chart"></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2>负责人汇总</h2><span class="hint">当前周期</span></div>
+        <div class="table-wrap">
+          <table id="ownerTable">
+            <thead>
+              <tr><th>负责人</th><th>账号</th><th>发布账号</th><th>视频</th><th>播放</th><th>爱心</th><th>评论</th><th>收藏</th><th>转发</th><th>总获赞</th><th>粉丝</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="card day-card hidden" id="dayCard">
+      <div class="card-head">
+        <h2>当日明细 <span id="dayLabel" class="hint"></span></h2>
+        <span id="dayHint" class="hint"></span>
+      </div>
+      <div class="table-wrap tall">
+        <table id="dayTable">
+          <thead>
+            <tr><th>负责人</th><th>账号</th><th>主页</th><th>手机编号</th><th>视频</th><th>播放</th><th>爱心</th><th>评论</th><th>收藏</th><th>转发</th><th>粉丝</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card accounts-card">
+      <div class="card-head">
+        <h2>视频数据榜</h2>
+        <span class="hint" id="accountHint">--</span>
+      </div>
+      <div class="table-wrap tall">
+        <table id="accountTable">
+          <thead>
+            <tr>
+              <th data-sort="username">账号</th>
+              <th>主页</th>
+              <th data-sort="phone_id">手机编号</th>
+              <th data-sort="owner">负责人</th>
+              <th data-sort="status">状态</th>
+              <th data-sort="videos">视频</th>
+              <th data-sort="play">播放</th>
+              <th data-sort="like">爱心</th>
+              <th data-sort="comment">评论</th>
+              <th data-sort="save">收藏</th>
+              <th data-sort="share">转发</th>
+              <th data-sort="hearts">总获赞</th>
+              <th data-sort="followers">粉丝</th>
+              <th data-sort="last_post">最近发布</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+    </div>
+
+    <div id="detailView" class="hidden"></div>
+
+    <footer class="foot">
+      页面每 30 分钟从服务器数据库刷新；数据按右上角设定的时间采集。后台采集公开主页数据，不需要登录 TikTok。<br>
+      公网：https://your-domain.example:8443
+    </footer>
+  </div>
+
+  <div id="modal" class="modal hidden">
+    <div class="modal-box">
+      <div class="card-head"><h2>采集设置</h2><button id="closeModal" class="btn ghost small">关闭</button></div>
+      <label class="field">
+        <span>每天采集次数</span>
+        <select id="scheduleCount">
+          <option value="1">1 次</option>
+          <option value="2">2 次</option>
+          <option value="3">3 次</option>
+          <option value="4">4 次</option>
+          <option value="5">5 次</option>
+          <option value="6">6 次</option>
+        </select>
+      </label>
+      <div class="field">
+        <span>采集时间（北京时间）</span>
+        <div id="scheduleInputs" class="schedule-inputs"></div>
+      </div>
+      <p class="note">保存后立即生效，按北京时间执行；建议每天 2–4 次。</p>
+      <div class="modal-actions">
+        <button id="saveSettings" class="btn">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="userModal" class="modal hidden">
+    <div class="modal-box user-modal">
+      <div class="card-head">
+        <h2>账号管理</h2>
+        <button id="closeUserModal" class="btn ghost small">关闭</button>
+      </div>
+      <div class="user-list" id="userList"></div>
+      <h3 class="user-form-title">新建员工账号</h3>
+      <form id="createUserForm" class="user-form">
+        <input id="newUsername" placeholder="登录账号" autocomplete="off" required>
+        <div class="password-wrap">
+          <input id="newPassword" type="password" placeholder="密码，至少 6 位" autocomplete="new-password" required>
+          <button type="button" class="eye-btn" aria-label="显示密码" title="显示密码">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1.8 12S5.2 5.5 12 5.5 22.2 12 22.2 12 18.8 18.5 12 18.5 1.8 12 1.8 12Z"/><circle cx="12" cy="12" r="3.1"/><path class="eye-slash" d="M4 4l16 16"/></svg>
+          </button>
+        </div>
+        <select id="newRole">
+          <option value="owner">负责人账号</option>
+          <option value="leader">组长账号</option>
+          <option value="viewer">公司大屏</option>
+          <option value="admin">管理员</option>
+        </select>
+        <select id="newOwner"></select>
+        <div id="newOwners" class="owner-checks hidden"></div>
+        <button type="submit" class="btn">创建</button>
+      </form>
+      <p class="note">负责人账号只能看到自己名下账号的手机编号、账号明细和视频数据；其他负责人只显示汇总。</p>
+    </div>
+  </div>
+
+  <div id="editUserModal" class="modal hidden">
+    <div class="modal-box">
+      <div class="card-head">
+        <h2>编辑账号</h2>
+        <button id="closeEditUser" class="btn ghost small">关闭</button>
+      </div>
+      <div class="field">
+        <span>登录账号</span>
+        <div id="editUsername" class="schedule-text"></div>
+      </div>
+      <label class="field">
+        <span>角色</span>
+        <select id="editRole">
+          <option value="owner">负责人账号</option>
+          <option value="leader">组长账号</option>
+          <option value="viewer">公司大屏</option>
+          <option value="admin">管理员</option>
+        </select>
+      </label>
+      <label class="field">
+        <span>负责人</span>
+        <select id="editOwner"></select>
+      </label>
+      <div id="editOwnersField" class="field hidden">
+        <span>负责人们</span>
+        <div id="editOwners" class="owner-checks"></div>
+      </div>
+      <div class="modal-actions">
+        <button id="saveEditUser" class="btn">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="resetPasswordModal" class="modal hidden">
+    <div class="modal-box">
+      <div class="card-head">
+        <h2>重置密码</h2>
+        <button id="closeResetPassword" class="btn ghost small">关闭</button>
+      </div>
+      <div class="field">
+        <span>登录账号</span>
+        <div id="resetUsername" class="schedule-text"></div>
+      </div>
+      <label class="field">
+        <span>新密码（至少 6 位）</span>
+        <div class="password-wrap">
+          <input id="resetPassword" type="password" autocomplete="new-password">
+          <button type="button" class="eye-btn" aria-label="显示密码" title="显示密码">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1.8 12S5.2 5.5 12 5.5 22.2 12 22.2 12 18.8 18.5 12 18.5 1.8 12 1.8 12Z"/><circle cx="12" cy="12" r="3.1"/><path class="eye-slash" d="M4 4l16 16"/></svg>
+          </button>
+        </div>
+      </label>
+      <div class="modal-actions">
+        <button id="saveResetPassword" class="btn">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="routerModal" class="modal hidden">
+    <div class="modal-box router-modal">
+      <div class="card-head">
+        <h2>切换 .3 手动出口 IP</h2>
+        <button id="closeRouterModal" class="btn ghost small">关闭</button>
+      </div>
+      <p class="note">按手机编号从 WPS「总手机数量mac+ip」读取目标 IP，只修改 192.168.8.3 的「手动选择出口」，不会修改其他规则，也不会自动验证手机实际出口。</p>
+      <label class="field">
+        <span>手机编号</span>
+        <input id="routerPhoneId" placeholder="例如 C864" autocomplete="off">
+      </label>
+      <div id="routerPreview" class="router-preview hidden"></div>
+      <p id="routerMessage" class="note"></p>
+      <div class="modal-actions router-actions">
+        <button id="routerPreviewBtn" class="btn ghost">查询当前出口</button>
+        <button id="routerConfirmBtn" class="btn" disabled>确认切换</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/app.js?v=20261224a"></script>
+</body>
+</html>
